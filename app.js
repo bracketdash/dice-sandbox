@@ -94,12 +94,19 @@ COLORS.forEach((color) => {
     if (button.classList.contains("remove")) {
       remember();
       die.classList.add("removing");
+      // Keyboard focus would go with the die: hand it to the die beside it, or the row's + when there's none.
+      const left = [...rows[color].querySelectorAll(".dice > div")];
+      const at = left.indexOf(die);
+      const near = [...left.slice(at + 1), ...left.slice(0, at).reverse()].find((d) => !d.classList.contains("removing"));
+      (near ? near.querySelector(".remove") : rows[color].querySelector(".add-button")).focus();
       setTimeout(() => die.remove(), 400);
     } else {
       const next = value + (button.classList.contains("increase") ? 1 : -1);
       if (next < 1 || next > 6) return;
       remember();
       setFace(die, next);
+      // At 1 or 6 the button just used is gone, so focus moves to the one that's left.
+      if (button.classList.contains("hidden")) die.querySelector(next > 1 ? ".decrease" : ".increase").focus();
     }
     update();
   });
