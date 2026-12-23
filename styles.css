@@ -154,11 +154,3 @@
 .dice > div > button.decrease {
   bottom: -6px;
 }
-
-/* Undo and Clear, under the rows. */
-.tools {
-  display: flex;
-  gap: var(--ps-space-2);
-  justify-content: center;
-  margin: var(--ps-space-4) 0 var(--ps-space-2);
-}
