@@ -1,0 +1,9 @@
+{
+  "name": "dice-sandbox",
+  "private": true,
+  "description": "A tray of six-sided dice in four colors to roll, nudge up or down, and take away.",
+  "scripts": {
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
+  }
+}

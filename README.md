@@ -17,4 +17,4 @@ Each roll is `Playset.dice.roll()` from Playset's utils plugin, a fair 1 to 6. A
 
 [Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the About window and the light / dark / system switch. Its utils plugin rolls the dice and saves the tray with its Undo steps. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-Tests: there's no logic of its own to test in Node (rolling is Playset's `dice.roll`, tested with Playset).
+Tests: `npm test` (there's nothing to install). There's no game logic to test here (rolling is Playset's `dice.roll`, tested with Playset). `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.
