@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dice Sandbox</title>
-    <meta name="description" content="A tray of six-sided dice in four colors to roll, nudge up or down, and take away, for any game played with six-sided dice." />
+    <title>One Deck Dungeon Helper</title>
+    <meta name="description" content="Put in the boxes and your dice in One Deck Dungeon, and see where each die should go to lose the fewest hearts and the least time." />
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=bf1a7342" />
+    <link rel="stylesheet" href="styles.css?v=ff20b887" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -18,44 +18,80 @@
         <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
         </a>
-        <h1>Dice Sandbox</h1>
+        <h1>One Deck Dungeon Helper</h1>
         <div class="ps-header__tools">
           <ps-help label="About this app">
-            <h2>About Dice Sandbox</h2>
-            <p>Dice Sandbox is a tray of six-sided dice you can roll, nudge up or down, and take away.</p>
-            <p>It was first made to manage the dice for <b>One Deck Dungeon</b>, a dungeon-crawling card game where you roll dice in a few colors and then adjust and spend them on the challenges in front of you. That's why the dice come in colors.</p>
-            <p>But it works for any game played with six-sided dice: a board game whose dice went missing, a game where you keep dice between turns, or anywhere you'd like to see your roll laid out and change it as you play.</p>
+            <h2>About One Deck Dungeon</h2>
+            <p>One Deck Dungeon is a card game for one or two players that's sold in shops, so you need the game itself to play. In each fight or peril you roll your hero's dice and put them on the card's boxes. Any box left open costs you hearts or time. This helper works out where the dice should go.</p>
             <h3>Using it</h3>
             <ul>
-              <li>Tap a colored <b>+</b> die to roll a new die of that color.</li>
-              <li>Use the controls on a die to raise it or lower it by one, or remove it.</li>
-              <li><b>Undo</b> takes back the last change, and <b>Clear</b> empties the tray. The dice are kept between visits.</li>
+              <li><b>Add a box</b> for each one on the card, and set its color, number and cost. If a box is on the dungeon card, say so, and it stays for the next encounter.</li>
+              <li>Tap in the dice you rolled, or roll them here.</li>
+              <li>Each box shows the dice to put in it. A pair with a line between them is traded for a black die.</li>
+              <li>When a skill changes a die, tap the die and change it here too. Remove the dice you spend.</li>
             </ul>
+            <h3>The rules it follows</h3>
+            <ul>
+              <li>A small box takes one die of its color, showing its number or higher. A wide one takes any number of them, added up.</li>
+              <li>Black dice count as any color.</li>
+              <li>Any two dice can be traded for a black one with the lower of their numbers.</li>
+              <li>Boxes with a shield have to be covered before any others.</li>
+            </ul>
+            <p>It doesn't know your skills, feats and potions. <b>What would help</b> shows which changes are worth using them for.</p>
           </ps-help>
           <ps-theme-toggle></ps-theme-toggle>
         </div>
       </header>
-      <div class="ps-container">
-        <p class="ps-lead">Tap a + to roll a die of that color. Use the small buttons on a die to change or remove it.</p>
-        <div class="row yellow">
-          <button type="button" class="ps-plain add-button" title="Roll a yellow die" aria-label="Roll a yellow die"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
-          <div class="dice"></div>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-status is-quiet" id="status" aria-live="polite"></p>
+          <h2 class="ps-label" id="boxes-label">Boxes to cover</h2>
+          <div class="boxes" id="boxes" role="group" aria-labelledby="boxes-label"></div>
+          <button type="button" class="ps-btn--block" id="add-box">Add a box</button>
+          <div class="ps-panel editor" id="editor">
+            <div class="ps-segmented ps-segmented--block" id="box-color" role="group" aria-label="Color of the box"></div>
+            <div class="ps-segmented ps-segmented--block" id="box-wide" role="group" aria-label="Size of the box">
+              <button type="button" data-wide="">One die</button>
+              <button type="button" data-wide="1">Wide</button>
+            </div>
+            <div class="fields">
+              <label>Number to reach <select id="box-n"></select></label>
+              <div class="field"><span>Hearts it costs</span><div class="ps-stepper" role="group" aria-label="Hearts it costs" data-key="hearts"><button type="button" data-by="-1" aria-label="One heart fewer">−</button><output></output><button type="button" data-by="1" aria-label="One heart more">+</button></div></div>
+              <div class="field"><span>Time it costs</span><div class="ps-stepper" role="group" aria-label="Time it costs" data-key="time"><button type="button" data-by="-1" aria-label="One time less">−</button><output></output><button type="button" data-by="1" aria-label="One time more">+</button></div></div>
+              <label class="ps-switch">Has a shield <input type="checkbox" id="box-shield" /></label>
+              <label class="ps-switch">On the dungeon card <input type="checkbox" id="box-stay" /></label>
+            </div>
+            <div class="ps-row"><button type="button" id="box-remove">Remove</button><button type="button" id="box-done">Done</button></div>
+          </div>
+          <p class="ps-hint" id="intro">Put in the boxes on the card, then your dice. Or try an <button type="button" class="ps-btn--link" id="example">example</button>.</p>
         </div>
-        <div class="row blue">
-          <button type="button" class="ps-plain add-button" title="Roll a blue die" aria-label="Roll a blue die"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
-          <div class="dice"></div>
-        </div>
-        <div class="row pink">
-          <button type="button" class="ps-plain add-button" title="Roll a pink die" aria-label="Roll a pink die"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
-          <div class="dice"></div>
-        </div>
-        <div class="row black">
-          <button type="button" class="ps-plain add-button" title="Roll a black die" aria-label="Roll a black die"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
-          <div class="dice"></div>
-        </div>
-        <div class="ps-row">
-          <button type="button" id="undo">Undo</button>
-          <button type="button" id="clear">Clear</button>
+
+        <div class="ps-pane">
+          <h2 class="ps-label" id="dice-label">Your dice</h2>
+          <div class="ps-segmented ps-segmented--block" id="die-color" role="group" aria-label="Color of the next die"></div>
+          <div class="pad" id="pad" role="group" aria-label="Add a die"></div>
+          <div class="tray" id="tray" role="group" aria-labelledby="dice-label"></div>
+          <div class="ps-row die-tools" id="die-tools" role="group" aria-label="Change the chosen die">
+            <button type="button" data-do="down">−1</button>
+            <button type="button" data-do="up">+1</button>
+            <button type="button" data-do="reroll">Reroll</button>
+            <button type="button" data-do="remove">Remove</button>
+          </div>
+          <p class="ps-hint" id="spare"></p>
+          <div class="ps-row">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="next">Next encounter</button>
+          </div>
+          <h2 class="ps-label" id="save-label">Save first</h2>
+          <div class="ps-segmented ps-segmented--block" id="save" role="group" aria-labelledby="save-label">
+            <button type="button" data-save="hearts">Hearts</button>
+            <button type="button" data-save="both">Both alike</button>
+            <button type="button" data-save="time">Time</button>
+          </div>
+          <div id="help-box">
+            <h2 class="ps-label">What would help <span class="count">if a skill can do it</span></h2>
+            <div class="helps" id="helps"></div>
+          </div>
         </div>
       </div>
       <div class="ps-container app-foot">
@@ -64,17 +100,18 @@
           <div class="plugs">
             <a class="plug" href="https://bracketdash.github.io/playset/">
               <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
-              <span><b>Playset</b> The UI kit this sandbox wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+              <span><b>Playset</b> The UI kit this helper wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
             </a>
           </div>
         </section>
         <footer class="ps-footer">
-          <p>This is open source. <a href="https://github.com/bracketdash/dice-sandbox">See it on GitHub</a></p>
+          <p>This is open source. <a href="https://github.com/bracketdash/one-deck-dungeon">See it on GitHub</a></p>
         </footer>
       </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
-    <script src="app.js?v=d32c758f"></script>
+    <script src="dungeon.js?v=ca9c9d4d"></script>
+    <script src="app.js?v=93a574db"></script>
   </body>
 </html>

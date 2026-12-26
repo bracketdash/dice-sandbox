@@ -1,7 +1,7 @@
 {
-  "name": "dice-sandbox",
+  "name": "one-deck-dungeon",
   "private": true,
-  "description": "A tray of six-sided dice in four colors to roll, nudge up or down, and take away.",
+  "description": "Where to put your dice in One Deck Dungeon to lose the fewest hearts and the least time.",
   "scripts": {
     "test": "node --test",
     "stamp": "node tools/stamp.js"

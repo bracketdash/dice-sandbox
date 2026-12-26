@@ -1,156 +1,150 @@
-/* Dice Sandbox: only what's particular to this app.
+/* One Deck Dungeon Helper: only what's particular to this app.
    The frame and colors come from Playset (playset.css). */
 
-.ps-container {
-  user-select: none;
-}
+[hidden] { display: none !important; }
+.count { font-weight: 400; letter-spacing: 0; text-transform: none; }
 
-/* One row per color: the + die, then the dice rolled so far. */
-.row {
-  --die: var(--ps-piece-blue);
-  --pip: #fff;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--ps-line);
-  display: flex;
-  gap: 14px;
-  padding: 14px 0;
-}
-
-.row:nth-last-child(2) { /* the last row: Undo and Clear come after it */
-  border-bottom: 0;
-}
+/* ---------- dice colors ---------- */
 
 .yellow { --die: var(--ps-piece-yellow); --pip: #3d2f00; }
-.blue { --die: var(--ps-piece-blue); }
-.pink { --die: var(--ps-piece-pink); }
-.black {
-  --die: var(--ps-piece-dark);
-  /* The dark piece is close to the dark page, so its + is drawn a little lighter there. */
-  --outline: color-mix(in srgb, var(--ps-piece-dark), var(--ps-text) 35%);
+.pink { --die: color-mix(in srgb, var(--ps-piece-pink), #000 18%); --pip: #fff; }
+.blue { --die: color-mix(in srgb, var(--ps-piece-blue), #000 12%); --pip: #fff; }
+.black { --die: #23272e; --pip: #fff; }
+.any { --die: var(--ps-surface-3); --pip: var(--ps-ink); }
+
+.swatch {
+  background: var(--die);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: 3px;
+  flex: none;
+  height: 14px;
+  width: 14px;
 }
 
-.add-button,
-.dice > div {
+.die {
   align-items: center;
-  border-radius: 10px;
-  display: flex;
+  background: var(--die);
+  border: 1px solid color-mix(in srgb, var(--die), var(--ps-text) 25%);
+  border-radius: 7px;
+  color: var(--pip);
+  display: inline-flex;
   flex: none;
-  font-size: 30px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  height: 56px;
   justify-content: center;
-  width: 56px;
 }
 
-/* The + die: an outline in the row's color. */
-.add-button {
-  border: 2px dashed var(--outline, var(--die));
-  color: var(--outline, var(--die));
-  cursor: pointer;
-  font-weight: 400;
-  transition: background-color var(--ps-ease);
-}
+/* ---------- the boxes ---------- */
 
-.add-button:hover {
-  background: color-mix(in srgb, var(--die) 14%, transparent);
-}
+#status { margin-top: 0; }
+.boxes { display: grid; gap: 6px; }
+.boxes:not(:empty) + #add-box { margin-top: var(--ps-space-2); }
 
-.add-button:active {
-  background: color-mix(in srgb, var(--die) 26%, transparent);
-}
-
-.dice {
+.box {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  font-weight: 400;
+  gap: 10px;
+  height: auto;
+  justify-content: flex-start;
+  min-height: 50px;
+  padding: 6px 10px;
+  text-align: left;
+  white-space: normal;
 }
 
-/* A rolled die. */
-.dice > div {
+.box.is-covered { background: var(--ps-success-soft); }
+.box[aria-pressed="true"] { border-color: var(--ps-accent); box-shadow: var(--ps-ring); }
+
+.need {
+  align-items: center;
   background: var(--die);
-  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.16);
+  border: 1px solid color-mix(in srgb, var(--die), var(--ps-text) 25%);
+  border-radius: 6px;
   color: var(--pip);
-  position: relative;
-  transition: all 300ms;
+  display: flex;
+  flex: none;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
 }
 
-.dice > div.removing {
-  margin-right: -14px;
-  min-width: 0;
-  opacity: 0;
-  width: 0;
+.need.is-wide { width: 62px; }
+.marks { align-items: center; display: flex; flex-wrap: wrap; gap: 3px; min-width: 40px; }
+.put { align-items: center; color: var(--ps-muted); display: flex; flex-wrap: wrap; font-size: var(--ps-text-sm); gap: 6px; justify-content: flex-end; margin-left: auto; }
+.box.is-open .put { color: var(--ps-danger); }
+.put .die { font-size: 15px; height: 28px; width: 28px; }
+
+/* Two dice traded for a black one: joined by a line. */
+.part { display: inline-flex; }
+.part.is-trade { gap: 8px; position: relative; }
+.part.is-trade::before { background: var(--ps-text); content: ""; height: 3px; left: 28px; position: absolute; top: calc(50% - 1.5px); width: 8px; }
+
+.icon { fill: currentColor; height: 16px; width: 16px; }
+.icon.heart { color: var(--ps-danger); }
+.icon.time { color: var(--ps-text); fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.6; }
+.icon.shield { color: var(--ps-accent-ink); }
+
+.editor { margin-top: var(--ps-space-3); }
+.editor .ps-segmented + .ps-segmented { margin-top: var(--ps-space-2); }
+.editor .ps-row { margin-top: var(--ps-space-3); }
+.fields { display: grid; gap: var(--ps-space-2); margin-top: var(--ps-space-3); }
+.fields > * { align-items: center; display: flex; flex-direction: row; justify-content: space-between; }
+.fields select { width: 90px; }
+
+/* ---------- the dice ---------- */
+
+.pad {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(6, 1fr) 1.5fr;
+  margin-top: var(--ps-space-2);
 }
 
-.dice > div.removing > * {
-  opacity: 0;
-}
+.pad[data-color="yellow"] { --die: var(--ps-piece-yellow); }
+.pad[data-color="pink"] { --die: var(--ps-piece-pink); }
+.pad[data-color="blue"] { --die: var(--ps-piece-blue); }
+.pad[data-color="black"] { --die: var(--ps-line-strong); }
 
-/* Up / remove / down: small round buttons down the die's right edge. */
-.dice > div > button {
+.face {
   align-items: center;
   background: var(--ps-surface);
-  border: 1px solid var(--ps-line-strong);
-  border-radius: 50%;
-  box-shadow: var(--ps-shadow-sm);
-  color: var(--ps-text);
+  border: 2px solid var(--die);
+  border-radius: 8px;
+  color: var(--ps-ink);
   cursor: pointer;
   display: flex;
-  height: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  height: 44px;
   justify-content: center;
-  position: absolute;
-  right: -8px;
-  transition: background-color var(--ps-ease);
-  width: 18px;
+  padding: 0;
 }
 
-/* The symbols are small SVGs with a 2px stroke, so they sit dead center. */
-.add-button svg,
-.dice > div > button svg {
-  display: block;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2;
-}
+.face.roll { border-style: dashed; font-size: var(--ps-text-md); }
+.face:hover:not(:disabled) { background: color-mix(in srgb, var(--die) 18%, var(--ps-surface)); }
+.face:disabled { cursor: default; opacity: 0.5; }
 
-.add-button svg {
-  height: 24px;
-  width: 24px;
-}
+/* Room for two rows, so what's under it stays put. */
+.tray { align-content: flex-start; display: flex; flex-wrap: wrap; gap: 8px; margin: var(--ps-space-4) 0 var(--ps-space-3); min-height: 96px; }
+.tray .die { cursor: pointer; font-size: 22px; height: 44px; padding: 0; width: 44px; }
+.tray .die[aria-pressed="true"] { outline: 3px solid var(--ps-accent); outline-offset: 2px; }
 
-.dice > div > button svg {
-  height: 10px;
-  width: 10px;
-}
+.die-tools button { flex: 1; padding: 0 6px; }
+#spare { min-height: 2.8em; }
 
-/* A tap on the symbol counts as a tap on its button. */
-.add-button svg,
-.dice > div > button svg {
-  pointer-events: none;
-}
+#die-color > button, #box-color > button { gap: 6px; padding-left: 4px; padding-right: 4px; }
 
-.dice > div > button:hover {
-  background: var(--ps-surface-2);
-}
+/* ---------- what would help ---------- */
 
-.dice > div > button:active {
-  background: var(--ps-surface-3);
-}
+#help-box { margin-top: var(--ps-space-5); }
 
-.dice > div > button.hidden {
-  display: none;
-}
+.helps { display: grid; gap: 6px; }
+.help { font-weight: 400; gap: 10px; height: auto; justify-content: space-between; min-height: 42px; padding: 6px 12px; text-align: left; white-space: normal; }
+.saves { color: var(--ps-muted); font-size: var(--ps-text-sm); text-align: right; }
 
-.dice > div > button.increase {
-  top: -6px;
-}
-
-.dice > div > button.remove {
-  color: var(--ps-danger);
-  top: 19px;
-}
-
-.dice > div > button.decrease {
-  bottom: -6px;
+@media (min-width: 960px) {
+  #dice-label { margin-top: 0; }
 }
